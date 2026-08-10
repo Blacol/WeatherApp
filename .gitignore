@@ -7,3 +7,4 @@ config.toml
 log.*.log
 log.log
 test_main.http
+*.*.bak
