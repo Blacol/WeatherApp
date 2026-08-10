@@ -117,8 +117,8 @@ def get_config():
 def compare_temp(now_temp,feel_temp):
     delta=now_temp-feel_temp
     if delta<-3:
-        return ["circle-down",abs(delta),"感觉更凉爽"]
-    elif delta>3:
         return ["circle-up",abs(delta),"感觉更热"]
+    elif delta>3:
+        return ["circle-down",abs(delta),"感觉更凉爽"]
     else:
         return ["circle-minus",abs(delta),"与当前温度相当"]
