@@ -1,0 +1,9 @@
+[app_config]
+port=21003 # 通信端口
+[weather_provider]
+api_host="" # 和风天气API Host
+private_key="" # 和风天气私钥
+public_key="" # 和风天气公钥
+project_id="" # 和风天气项目ID
+token_id="" # 和风天气密钥ID
+unit="m" # 单位：m公制，i英制

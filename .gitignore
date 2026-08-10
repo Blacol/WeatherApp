@@ -1,0 +1,9 @@
+.venv
+.idea
+__pycache__
+.vscode
+city.toml
+config.toml
+log.*.log
+log.log
+test_main.http
