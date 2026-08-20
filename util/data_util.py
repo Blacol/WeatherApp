@@ -57,11 +57,24 @@ class ConfigManager:
     def reload(self) -> None:
         """重新从文件加载配置"""
         self._load_config()
+class SystemDataManager():
+    _instance=None
+    _timeout_time=10.0
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance=super().__new__(cls)
+        return cls._instance
+    def _set_timeout(self,second:float):
+        self._timeout_time=second
+    def set_timeout(self,second):
+        self._set_timeout(second)
+    def get_timeout(self):
+        return self._timeout_time
 
 
 # 全局单例实例
 config_manager = ConfigManager()
-
+system_data_manager=SystemDataManager()
 
 def is_same(city: City):
     for c in city_data:

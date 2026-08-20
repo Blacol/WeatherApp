@@ -3,6 +3,7 @@ from loguru import logger
 from util.data_util import config_manager
 from models.base_data import Message, Config
 
+
 config_api = APIRouter(prefix="/config")
 
 

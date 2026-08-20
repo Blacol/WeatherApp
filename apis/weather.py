@@ -1,20 +1,21 @@
 from typing import Annotated
 
-import requests
+import httpx
 from fastapi import APIRouter, Path, Header
 from loguru import logger
 
 from models.base_data import Message, NowWeather, HourlyWeather, DailyWeather
-from util.data_util import config_manager,compare_temp
+from util.data_util import config_manager,compare_temp,system_data_manager
 from util.jwt_util import check_jwt
-
+TIMEOUT=system_data_manager.get_timeout()
 weather_api = APIRouter(prefix="/weather")
-
+weather_client=httpx.AsyncClient(timeout=TIMEOUT)
 
 @weather_api.post("/now/{city_id}")
 @logger.catch
 async def get_weather_now(city_id: str, token: Annotated[str, Header(description="JWT Token")]) -> Message:
     if not check_jwt(token):
+
         return Message(code=401, msg="Token失效", data=None)
     try:
         weather_config = config_manager.get_weather_config()
@@ -23,9 +24,11 @@ async def get_weather_now(city_id: str, token: Annotated[str, Header(description
         headers = {
             "Authorization": f"Bearer {token}"
         }
-        response = requests.get(url, headers=headers)
+        response = await weather_client.get(url, headers=headers)
         if response.status_code != 200:
-            return Message(code=response.status_code, msg=response.text, data=None)
+            msg=Message(code=response.status_code, msg=response.text, data=None)
+            msg.to_log("INFO")
+            return msg
         else:
             json_data = response.json()
             now = json_data["now"]
@@ -37,12 +40,17 @@ async def get_weather_now(city_id: str, token: Annotated[str, Header(description
             now_weather.feelsLikeIcon=icon
             now_weather.feelsLikeDelta=value
             now_weather.feelsLikeText=text
-            logger.info(f"获取即时天气成功！时间:{now_weather.obs_time}，城市：{city_id}")
-            return Message(code=response.status_code, msg="success", data=now_weather)
-            
+            msg=Message(code=response.status_code, msg=f"获取即时天气成功！时间:{now_weather.obs_time}，城市：{city_id}", data=now_weather)
+            msg.to_log("INFO")
+            return msg
+    except httpx.TimeoutException as te:
+        msg=Message(code=408, msg="获取即时天气失败！连接超时。", data=None)
+        msg.to_log("ERROR")
+        return msg
     except Exception as e:
-        logger.info(f"获取即时天气失败！原因:{str(e)}，城市：{city_id}")
-        return Message(code=500, msg=str(e), data=None)
+        msg=Message(code=500, msg=str(e), data=None)
+        msg.to_log("ERROR")
+        return msg
 
 
 @weather_api.post("/hourly/{city_id}/{hour}")
@@ -67,9 +75,11 @@ async def get_weather_hourly(city_id: str, token: Annotated[str, Header(descript
         headers = {
             "Authorization": f"Bearer {token}"
         }
-        response = requests.get(url, headers=headers)
+        response = await weather_client.get(url, headers=headers)
         if response.status_code != 200:
-            return Message(code=response.status_code, msg=response.text, data=None)
+            msg=Message(code=response.status_code, msg=response.text, data=None)
+            msg.to_log("INFO")
+            return msg
         else:
             json_data = response.json()
             now = json_data["hourly"]
@@ -84,11 +94,17 @@ async def get_weather_hourly(city_id: str, token: Annotated[str, Header(descript
                 hour_index += 1
                 if hour_index >= hour:
                     break
-            logger.info(f"获取小时天气成功！时间:{hour}h，城市：{city_id}")
-            return Message(code=response.status_code, msg="success", data=hourly)
+            msg=Message(code=response.status_code, msg=f"获取小时天气成功！时间:{hour}h，城市：{city_id}", data=hourly)
+            msg.to_log("INFO")
+            return msg
+    except httpx.TimeoutException as te:
+        msg=Message(code=408, msg="获取小时天气失败！连接超时。", data=None)
+        msg.to_log("ERROR")
+        return msg
     except Exception as e:
-        logger.info(f"获取小时天气失败！原因：{str(e)}，城市：{city_id}")
-        return Message(code=500, msg=str(e), data=None)
+        msg=Message(code=500, msg=str(e), data=None)
+        msg.to_log("ERROR")
+        return msg
 
 
 @weather_api.post("/daily/{city_id}/{day}")
@@ -113,9 +129,11 @@ async def get_weather_daily(city_id: str, token: Annotated[str, Header(descripti
         headers = {
             "Authorization": f"Bearer {token}"
         }
-        response = requests.get(url, headers=headers)
+        response = await weather_client.get(url, headers=headers)
         if response.status_code != 200:
-            return Message(code=response.status_code, msg=response.text, data=None)
+            msg=Message(code=response.status_code, msg=response.text, data=None)
+            msg.to_log("INFO")
+            return msg
         else:
             json_data = response.json()
             now = json_data["daily"]
@@ -131,8 +149,14 @@ async def get_weather_daily(city_id: str, token: Annotated[str, Header(descripti
                 day_index += 1
                 if day_index >= day:
                     break
-            logger.info(f"获取日天气成功！时间:{day}d，城市：{city_id}")
-            return Message(code=response.status_code, msg="success", data=daily)
+            msg=Message(code=response.status_code, msg=f"获取日天气成功！时间:{day}d，城市：{city_id}", data=daily)
+            msg.to_log("INFO")
+            return msg
+    except httpx.TimeoutException as te:
+        msg=Message(code=408, msg="获取日天气失败！连接超时。", data=None)
+        msg.to_log("ERROR")
+        return msg
     except Exception as e:
-        logger.info(f"获取日天气失败！原因:{str(e)}，城市：{city_id}")
-        return Message(code=500, msg=str(e), data=None)
+        msg=Message(code=500, msg=str(e), data=None)
+        msg.to_log("ERROR")
+        return msg

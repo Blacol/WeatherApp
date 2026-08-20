@@ -1,7 +1,7 @@
 from typing import Any
 
 from pydantic import BaseModel, Field
-
+from loguru import logger
 
 class City(BaseModel):
     id: int|None=Field(description="城市ID")
@@ -43,6 +43,26 @@ class Message(BaseModel):
     code:int=Field(description="状态码")
     msg:str=Field(description="提示信息")
     data:Any=Field(description="数据")
+    def to_log(self,level):
+        match level:
+            case "INFO":
+                logger.info(self.msg)
+            case "ERROR":
+                logger.error(self.msg)
+            case "DEBUG":
+                logger.debug(self.msg)
+            case "WARNING":
+                logger.warning(self.msg)
+    def to_log_additional(self,level,additional:str):
+            match level:
+                case "INFO":
+                    logger.info(self.msg+additional)
+                case "ERROR":
+                    logger.error(self.msg+additional)
+                case "DEBUG":
+                    logger.debug(self.msg+additional)
+                case "WARNING":
+                    logger.warning(self.msg+additional)
 class Config(BaseModel):
     api_host :str=Field(description="和风天气API Host")  # 和风天气API Host
     private_key : str=Field(description="和风天气私钥")  # 和风天气私钥
