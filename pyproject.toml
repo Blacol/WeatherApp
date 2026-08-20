@@ -19,13 +19,13 @@ dependencies = [
     "pyjwt==2.10.1",
     "toml==0.10.2",
     "cryptography==46.0.4",
-    "SQLAlchemy==2.0.38"
+    "SQLAlchemy==2.0.38",
+    "httpx==0.28.1"
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0.0",
-    "httpx>=0.24.0",
 ]
 
 [project.scripts]
